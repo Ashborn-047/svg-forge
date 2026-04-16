@@ -1,0 +1,11 @@
+{
+  "name": "svg-forge",
+  "version": "1.0.0",
+  "description": "An interactive SVG animation lab — master stroke draws, morphing, motion paths, filters & more with live code editing. Zero dependencies.",
+  "private": true,
+  "scripts": {
+    "dev": "npx -y serve . -l 3000 --no-clipboard",
+    "build": "echo 'No build step needed — this is a static site.'"
+  },
+  "license": "MIT"
+}

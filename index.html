@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>SVG Forge — Animation Lab</title>
+<meta name="description" content="An interactive playground and reference for high-end SVG animation techniques including morphing, motion paths, filters, and staggered strokes.">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="css/styles.css">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚡</text></svg>">
+</head>
+<body>
+
+<!-- ===================== ANIMATED LOADER ===================== -->
+<div id="appLoader">
+  <div class="loader-logo">
+    <svg width="80" height="80" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+      <!-- Outer ring draw -->
+      <circle cx="40" cy="40" r="36" fill="none" stroke="#1e2535" stroke-width="1.5"/>
+      <circle cx="40" cy="40" r="36" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round"
+        stroke-dasharray="226" stroke-dashoffset="226">
+        <animate attributeName="stroke-dashoffset" from="226" to="0" dur="1.4s" fill="freeze"/>
+      </circle>
+      <!-- Hexagon -->
+      <polygon points="40,18 58,29 58,51 40,62 22,51 22,29" fill="none" stroke="#06b6d4" stroke-width="1.5" stroke-dasharray="132" stroke-dashoffset="132">
+        <animate attributeName="stroke-dashoffset" from="132" to="0" dur="0.9s" begin="0.5s" fill="freeze"/>
+      </polygon>
+      <!-- Inner triangle -->
+      <polygon points="40,28 52,46 28,46" fill="none" stroke="#8b5cf6" stroke-width="1.5" stroke-dasharray="76" stroke-dashoffset="76">
+        <animate attributeName="stroke-dashoffset" from="76" to="0" dur="0.6s" begin="1.2s" fill="freeze"/>
+      </polygon>
+      <!-- Center dot -->
+      <circle cx="40" cy="40" r="4" fill="#3b82f6" opacity="0">
+        <animate attributeName="opacity" from="0" to="1" dur="0.3s" begin="1.7s" fill="freeze"/>
+        <animate attributeName="r" values="0;6;4" dur="0.4s" begin="1.7s" fill="freeze"/>
+      </circle>
+      <!-- Orbit dot -->
+      <circle r="3" fill="#06b6d4" opacity="0">
+        <animate attributeName="opacity" from="0" to="1" dur="0.2s" begin="1.5s" fill="freeze"/>
+        <animateMotion dur="3s" begin="1.5s" repeatCount="indefinite">
+          <mpath href="#loaderOrbit"/>
+        </animateMotion>
+      </circle>
+      <path id="loaderOrbit" d="M40,4 A36,36 0 1,1 39.99,4" fill="none"/>
+      <!-- Spinning arc fragments -->
+      <circle cx="40" cy="40" r="28" fill="none" stroke="#f59e0b" stroke-width="1" stroke-dasharray="8 168" opacity="0">
+        <animate attributeName="opacity" from="0" to="0.6" dur="0.3s" begin="1s" fill="freeze"/>
+        <animateTransform attributeName="transform" type="rotate" from="0 40 40" to="360 40 40" dur="4s" begin="1s" repeatCount="indefinite"/>
+      </circle>
+    </svg>
+    <div>
+      <div class="loader-wordmark">SVG<em>Forge</em></div>
+      <div class="loader-sub">Animation Lab</div>
+    </div>
+  </div>
+  <div class="loader-bar-wrap"><div class="loader-bar" id="loaderBar"></div></div>
+  <div class="loader-status" id="loaderStatus">Initializing engine...</div>
+</div>
+
+<!-- ===================== COMMAND PALETTE ===================== -->
+<div class="cmd-overlay" id="cmdOverlay" onclick="closeCmdIfOverlay(event)">
+  <div class="cmd-box">
+    <div class="cmd-input-wrap">
+      <svg class="cmd-input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input class="cmd-input" id="cmdInput" placeholder="Search animations, techniques..." autocomplete="off"/>
+    </div>
+    <div class="cmd-results" id="cmdResults"></div>
+    <div class="cmd-hint">
+      <span><kbd>↑↓</kbd> navigate</span>
+      <span><kbd>↵</kbd> open</span>
+      <span><kbd>esc</kbd> close</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== NAV ===================== -->
+<nav>
+  <div class="nav-brand" onclick="goHome()">
+    <div class="nav-logo-mark">
+      <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="16" cy="16" r="14" fill="none" stroke="#1e2535" stroke-width="1"/>
+        <polygon points="16,5 25,10 25,22 16,27 7,22 7,10" fill="none" stroke="#3b82f6" stroke-width="1.5"/>
+        <polygon points="16,9 22,13 22,19 16,23 10,19 10,13" fill="none" stroke="#06b6d4" stroke-width="1" opacity=".7"/>
+        <circle cx="16" cy="16" r="3" fill="#3b82f6">
+          <animate attributeName="opacity" values="1;0.3;1" dur="2.5s" repeatCount="indefinite"/>
+        </circle>
+        <circle r="1.5" fill="#f59e0b">
+          <animateMotion dur="4s" repeatCount="indefinite">
+            <mpath href="#navOrbit"/>
+          </animateMotion>
+        </circle>
+        <path id="navOrbit" d="M16,5 A11,11 0 1,1 15.99,5" fill="none"/>
+      </svg>
+    </div>
+    <div>
+      <div class="nav-wordmark">SVG<em>Forge</em></div>
+      <div class="nav-meta">animation lab</div>
+    </div>
+  </div>
+  <div class="nav-right">
+    <div class="nav-pill" onclick="openCmd()">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      Search
+      <kbd>⌘K</kbd>
+    </div>
+    <div class="nav-back" id="navBack" onclick="goHome()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+      All Animations
+    </div>
+  </div>
+</nav>
+
+<!-- ===================== HOME PAGE ===================== -->
+<div class="page active" id="homePage">
+
+  <!-- FULL HERO -->
+  <div class="hero-full">
+    <div class="hero-canvas">
+      <div class="hero-grid"></div>
+      <div id="heroBgSvg"></div>
+    </div>
+    <div class="hero-content">
+      <div class="hero-logo-wrap">
+        <svg class="hero-logo-svg" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="40" cy="40" r="36" fill="none" stroke="#1e2535" stroke-width="1"/>
+          <polygon points="40,12 62,25 62,55 40,68 18,55 18,25" fill="none" stroke="#3b82f6" stroke-width="2">
+            <animate attributeName="opacity" values="1;0.6;1" dur="4s" repeatCount="indefinite"/>
+          </polygon>
+          <polygon points="40,20 56,29 56,51 40,60 24,51 24,29" fill="none" stroke="#06b6d4" stroke-width="1.5" opacity=".6">
+            <animateTransform attributeName="transform" type="rotate" from="0 40 40" to="360 40 40" dur="20s" repeatCount="indefinite"/>
+          </polygon>
+          <polygon points="40,26 52,33 52,47 40,54 28,47 28,33" fill="none" stroke="#8b5cf6" stroke-width="1" opacity=".5">
+            <animateTransform attributeName="transform" type="rotate" from="360 40 40" to="0 40 40" dur="14s" repeatCount="indefinite"/>
+          </polygon>
+          <circle cx="40" cy="40" r="6" fill="#3b82f6">
+            <animate attributeName="r" values="5;8;5" dur="3s" repeatCount="indefinite"/>
+            <animate attributeName="opacity" values="1;0.6;1" dur="3s" repeatCount="indefinite"/>
+          </circle>
+          <circle r="3" fill="#06b6d4">
+            <animateMotion dur="5s" repeatCount="indefinite" rotate="auto">
+              <mpath href="#heroOrbit1"/>
+            </animateMotion>
+          </circle>
+          <circle r="2" fill="#f59e0b">
+            <animateMotion dur="8s" repeatCount="indefinite" rotate="auto">
+              <mpath href="#heroOrbit2"/>
+            </animateMotion>
+          </circle>
+          <circle r="1.5" fill="#f43f5e">
+            <animateMotion dur="3.5s" repeatCount="indefinite" rotate="auto">
+              <mpath href="#heroOrbit3"/>
+            </animateMotion>
+          </circle>
+          <path id="heroOrbit1" d="M40,16 A24,24 0 1,1 39.99,16" fill="none"/>
+          <path id="heroOrbit2" d="M40,8 A32,32 0 1,1 39.99,8" fill="none"/>
+          <path id="heroOrbit3" d="M40,22 A18,18 0 1,1 39.99,22" fill="none"/>
+        </svg>
+        <div class="hero-brand-text">
+          <div class="hero-brand-main">SVG<em>Forge</em></div>
+          <div class="hero-brand-sub">// animation lab v2.0</div>
+        </div>
+      </div>
+      <div class="hero-badge">Interactive Animation Lab · Open Source</div>
+      <h1 class="hero-h1">
+        <span class="t1">Master the Art of</span>
+        <span class="t2">SVG Animation</span>
+      </h1>
+      <p class="hero-desc">Every SVG animation technique, live and interactive. Tweak parameters in real-time, edit the raw code, and copy production-ready snippets — from stroke draws to physics.</p>
+      <div class="hero-ctas">
+        <button class="btn-primary" onclick="document.getElementById('mainContent').scrollIntoView({behavior:'smooth'})">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 3l14 9-14 9V3z"/></svg>
+          Explore Animations
+        </button>
+        <button class="btn-secondary" onclick="openCmd()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          Quick Search
+        </button>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><div class="stat-num" id="techCount">—</div><div class="stat-label">Techniques</div></div>
+        <div class="stat"><div class="stat-num" id="catCount">—</div><div class="stat-label">Categories</div></div>
+        <div class="stat"><div class="stat-num">100%</div><div class="stat-label">Interactive</div></div>
+        <div class="stat"><div class="stat-num">0</div><div class="stat-label">Dependencies</div></div>
+      </div>
+    </div>
+    <div class="hero-scroll">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+      scroll to explore
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div id="mainContent">
+    <div class="cat-filter" id="catFilter"></div>
+    <div class="grid-section" id="cardsRoot"></div>
+  </div>
+
+  <!-- FULL FOOTER -->
+  <footer class="site-footer">
+    <div class="footer-deco">
+      <svg width="320" height="320" viewBox="0 0 320 320" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="160,20 290,90 290,230 160,300 30,230 30,90" fill="none" stroke="white" stroke-width="1"/>
+        <polygon points="160,60 250,110 250,210 160,260 70,210 70,110" fill="none" stroke="white" stroke-width="1"/>
+        <circle cx="160" cy="160" r="60" fill="none" stroke="white" stroke-width="1"/>
+      </svg>
+    </div>
+    <div class="footer-grid">
+      <div class="footer-brand-col">
+        <div class="logo-wrap">
+          <svg class="logo-svg" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="16,4 28,10 28,22 16,28 4,22 4,10" fill="none" stroke="#3b82f6" stroke-width="1.5"/>
+            <circle cx="16" cy="16" r="4" fill="#3b82f6" opacity=".8"/>
+          </svg>
+          <div class="brand-name">SVG<em>Forge</em></div>
+        </div>
+        <p>A free, interactive SVG animation reference for designers and developers. Every technique is live — tweak it, break it, learn it.</p>
+        <div class="footer-social">
+          <a href="https://github.com/Ashborn-047/svg-forge" target="_blank" class="footer-social-btn" title="GitHub">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+          </a>
+          <div class="footer-social-btn" title="Twitter / X">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+          </div>
+          <div class="footer-social-btn" title="RSS">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></svg>
+          </div>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Techniques</h4>
+        <ul>
+          <li><a onclick="filterCat('stroke');document.getElementById('mainContent').scrollIntoView({behavior:'smooth'})">Stroke & Path</a></li>
+          <li><a onclick="filterCat('morph');document.getElementById('mainContent').scrollIntoView({behavior:'smooth'})">Morphing</a></li>
+          <li><a onclick="filterCat('motion');document.getElementById('mainContent').scrollIntoView({behavior:'smooth'})">Motion Paths</a></li>
+          <li><a onclick="filterCat('filters');document.getElementById('mainContent').scrollIntoView({behavior:'smooth'})">SVG Filters</a></li>
+          <li><a onclick="filterCat('text');document.getElementById('mainContent').scrollIntoView({behavior:'smooth'})">Text Effects</a></li>
+          <li><a onclick="filterCat('loaders');document.getElementById('mainContent').scrollIntoView({behavior:'smooth'})">Loaders & UI</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Resources</h4>
+        <ul>
+          <li><a href="https://developer.mozilla.org/en-US/docs/Web/SVG" target="_blank">MDN SVG Docs</a></li>
+          <li><a href="https://css-tricks.com/svg-sprite-technique/" target="_blank">SVG Sprites</a></li>
+          <li><a href="https://gsap.com" target="_blank">GSAP Library</a></li>
+          <li><a href="https://svgjs.dev" target="_blank">SVG.js</a></li>
+          <li><a href="https://www.w3.org/TR/SVG11/" target="_blank">SVG Spec (W3C)</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Lab</h4>
+        <ul>
+          <li><a onclick="openCmd()">Search Animations</a></li>
+          <li><a onclick="goDetail('stroke-draw')">Stroke Draw-On</a></li>
+          <li><a onclick="goDetail('glow-pulse')">Glow Pulse</a></li>
+          <li><a onclick="goDetail('logo-reveal')">Logo Reveal</a></li>
+          <li><a onclick="goDetail('progress-ring')">Progress Ring</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-copy">SVGForge · Built with <em>pure SVG, CSS & JS</em> · No dependencies</div>
+      <div class="footer-tech-stack">
+        <div class="footer-badge">SVG SMIL</div>
+        <div class="footer-badge">CSS Anim</div>
+        <div class="footer-badge">Vanilla JS</div>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- ===================== DETAIL PAGE ===================== -->
+<div class="page" id="detailPage">
+  <div class="detail-header-bar">
+    <div class="detail-header-inner">
+      <div class="detail-breadcrumb">
+        <span onclick="goHome()">SVGForge</span>
+        <span style="color:var(--text3)">/</span>
+        <span id="detailCrumbCat" style="color:var(--accent2)">—</span>
+        <span style="color:var(--text3)">/</span>
+        <span id="detailCrumbTitle">—</span>
+      </div>
+      <div class="detail-title" id="detailTitle">—</div>
+      <div class="detail-meta" id="detailMeta"></div>
+    </div>
+  </div>
+  <div class="detail-layout" id="detailLayout"></div>
+  <footer class="site-footer" style="margin-top:0">
+    <div class="footer-bottom" style="border-top:none;padding-top:0;max-width:1140px">
+      <div class="footer-copy">SVGForge · <a onclick="goHome()" style="color:var(--accent);cursor:pointer">← Back to all animations</a></div>
+      <div class="footer-tech-stack">
+        <div class="footer-badge">SVG SMIL</div>
+        <div class="footer-badge">CSS Anim</div>
+        <div class="footer-badge">Vanilla JS</div>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- Scripts (order matters: data → lab → app) -->
+<script src="js/data.js"></script>
+<script src="js/lab.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
